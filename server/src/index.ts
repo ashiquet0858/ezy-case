@@ -6,6 +6,14 @@ import fs from "node:fs";
 import { seed } from "./db.js";
 import router from "./routes.js";
 
+if (process.env.NODE_ENV === "production") {
+  const weak = !process.env.JWT_SECRET || process.env.JWT_SECRET.startsWith("change-me") || !process.env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD === "change-me-now";
+  if (weak) {
+    console.error("Refusing to start: set a real JWT_SECRET and ADMIN_PASSWORD in production.");
+    process.exit(1);
+  }
+}
+
 seed();
 const app = express();
 app.use(cors({ origin: process.env.CLIENT_URL ?? "http://localhost:5173" }));

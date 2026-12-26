@@ -1,6 +1,7 @@
 {
   "name": "clearcase",
   "private": true,
+  "engines": { "node": ">=22.13" },
   "workspaces": ["server", "client"],
   "scripts": {
     "dev": "npm-run-all --parallel dev:server dev:client",

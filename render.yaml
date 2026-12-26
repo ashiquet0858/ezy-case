@@ -1,0 +1,33 @@
+# Render Blueprint: one web service that serves both the API and the built React app.
+# SQLite needs a persistent disk, and disks need a paid plan (starter or higher).
+# Free-plan variant: set `plan: free` and delete the `disk:` block, but then the database
+# (products you add, orders) is wiped on every deploy and restart.
+services:
+  - type: web
+    name: ezy-case
+    runtime: node
+    plan: starter
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/brands
+    envVars:
+      - key: NODE_VERSION
+        value: 24
+      - key: NODE_ENV
+        value: production
+      - key: DB_PATH
+        value: /var/data/clearcase.db
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: CLIENT_URL
+        sync: false # your site URL, e.g. https://ezy-case.onrender.com (used for Stripe return links)
+      - key: STRIPE_SECRET_KEY
+        sync: false # optional; leave empty for pay-on-delivery
+    disk:
+      name: data
+      mountPath: /var/data
+      sizeGB: 1

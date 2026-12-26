@@ -28,3 +28,9 @@ Production: `npm run build && npm start` (the API also serves the built client).
 - Change `JWT_SECRET`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`
 - Add a Stripe webhook (payment is currently confirmed when the customer returns to the site)
 - Replace the sample catalog and drawn placeholder images with real products and photos
+
+## Deploy on Render
+1. Push this repo to GitHub.
+2. In Render: **New → Blueprint**, pick the repo. `render.yaml` sets everything up.
+3. When asked, fill in `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `CLIENT_URL` (your `https://<name>.onrender.com` address). `STRIPE_SECRET_KEY` is optional.
+4. The database lives on the persistent disk at `/var/data` (needs a paid plan). The server refuses to start in production with the default secrets.
