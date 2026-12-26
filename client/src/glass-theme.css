@@ -228,3 +228,8 @@ html[data-theme="dark"] .logo { text-shadow: none; -webkit-text-fill-color: #fff
   html[data-theme="dark"] .tabbar a.active { background: rgba(255,255,255,.2); color: #fff; }
   .tb-bag b { background: #ffd84d; color: #111; }
 }
+
+/* wordmark: "ezy" in lowercase on the yellow chip */
+.logo { text-transform: none; letter-spacing: -.01em; font-size: 1.5rem; }
+.logo span { padding: 0 11px 3px; border-radius: 10px; font-weight: 800; }
+html[data-theme="dark"] .logo span { -webkit-text-fill-color: #111; color: #111; }

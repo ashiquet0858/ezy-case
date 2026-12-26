@@ -42,7 +42,7 @@ function DevicePicker({ brands }: { brands: BrandRow[] }) {
 }
 
 export default function Home() {
-  useSeo("ClearCase – Transparent Phone Cases for iPhone, Samsung, Xiaomi & more",
+  useSeo("ezy – Transparent Phone Cases for iPhone, Samsung, Xiaomi & more",
     "Pick your phone brand and model to find a perfectly fitting transparent case. Crystal clear, anti-yellowing and shockproof.");
   const [brands, setBrands] = useState<BrandRow[]>([]);
   const [items, setItems] = useState<Product[]>([]);

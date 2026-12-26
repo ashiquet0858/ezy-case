@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { api, money, useCart, useSeo } from "../lib";
 
 export function Cart() {
-  useSeo("Your Cart | ClearCase");
+  useSeo("Your Cart | ezy");
   const { lines, total, setQty, clear } = useCart();
   const [form, setForm] = useState({ name: "", email: "", address: "" });
   const [error, setError] = useState("");
@@ -56,7 +56,7 @@ export function Cart() {
 }
 
 export function Success() {
-  useSeo("Order confirmed | ClearCase");
+  useSeo("Order confirmed | ezy");
   const { clear } = useCart();
   const [params] = useSearchParams();
   const sessionId = params.get("session_id");

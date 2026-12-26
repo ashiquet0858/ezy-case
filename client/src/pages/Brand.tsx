@@ -4,7 +4,7 @@ import { api, money, useSeo } from "../lib";
 
 export default function Brand() {
   const { brand = "" } = useParams();
-  useSeo(`${brand} Transparent Cases | ClearCase`, `Choose your ${brand} model to see clear cases that fit it perfectly.`);
+  useSeo(`${brand} Transparent Cases | ezy`, `Choose your ${brand} model to see clear cases that fit it perfectly.`);
   const [models, setModels] = useState<{ phone_model: string; styles: number; from_cents: number }[] | null>(null);
   useEffect(() => {
     setModels(null);

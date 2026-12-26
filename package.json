@@ -1,5 +1,5 @@
 {
-  "name": "clearcase",
+  "name": "ezy",
   "private": true,
   "engines": { "node": ">=22.13" },
   "workspaces": ["server", "client"],

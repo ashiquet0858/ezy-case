@@ -11,7 +11,7 @@ export default function ProductPage() {
   useEffect(() => {
     api<Product>(`/products/${slug}`).then(setP).catch(() => setMissing(true));
   }, [slug]);
-  useSeo(p ? (p.seo_title || p.name) : "ClearCase", p?.seo_description || p?.description);
+  useSeo(p ? (p.seo_title || p.name) : "ezy", p?.seo_description || p?.description);
 
   if (missing) return <p className="wrap">Product not found.</p>;
   if (!p) return <p className="wrap">Loading…</p>;

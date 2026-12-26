@@ -126,7 +126,7 @@ export async function seed() {
         await q(
           `INSERT INTO products (slug,name,description,price_cents,brand,phone_model,style,stock,seo_title,seo_description)
            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT (slug) DO NOTHING`,
-          [slugify(name), name, desc, price, brand, model, style, 50, `${name} | ClearCase`,
+          [slugify(name), name, desc, price, brand, model, style, 50, `${name} | ezy`,
            `Buy the ${style} clear case for ${model}. ${desc}`.slice(0, 160)]
         );
       }

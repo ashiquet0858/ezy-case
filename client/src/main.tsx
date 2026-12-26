@@ -40,7 +40,7 @@ function Header() {
       <div className="announce">Free shipping over ₹999 · Anti-yellowing guarantee</div>
       <header className="site-header">
         <div className="top">
-          <Link to="/" className="logo">CLEAR<span>CASE</span></Link>
+          <Link to="/" className="logo"><span>ezy</span></Link>
           <form className="search" onSubmit={search} role="search">
             <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your phone model…" aria-label="Search" />
           </form>
@@ -95,11 +95,11 @@ function Footer() {
         </form>
       </div>
       <div className="cols">
-        <div><h4>ClearCase</h4><p>Transparent phone cases only. Made to show your phone, not hide it.</p></div>
+        <div><h4>ezy</h4><p>Transparent phone cases only. Made to show your phone, not hide it.</p></div>
         <div><h4>Shop</h4><Link to="/shop">All cases</Link><Link to="/brand/Apple">iPhone cases</Link><Link to="/brand/Samsung">Samsung cases</Link><Link to="/brand/Xiaomi">Xiaomi cases</Link></div>
         <div><h4>Help</h4><span>Shipping &amp; returns</span><span>Warranty</span><span>Contact us</span></div>
       </div>
-      <p className="copy">© {new Date().getFullYear()} ClearCase</p>
+      <p className="copy">© {new Date().getFullYear()} ezy</p>
     </footer>
   );
 }
