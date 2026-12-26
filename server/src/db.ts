@@ -80,7 +80,7 @@ export function seed() {
   for (const [brand, model] of models) {
     for (const [style, desc, price] of styles) {
       const name = `${style} Transparent Case for ${model}`;
-      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      const slug = name.toLowerCase().replace(/[+]/g, " plus ").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
       ins.run(slug, name, desc, price, brand, model, style, 50,
         `${name} | ClearCase`,
         `Buy the ${style} clear case for ${model}. ${desc}`.slice(0, 160));

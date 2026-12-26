@@ -151,7 +151,7 @@ const productSchema = z.object({
   seo_title: z.string().default(""),
   seo_description: z.string().max(200).default(""),
 });
-const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const slugify = (s: string) => s.toLowerCase().replace(/[+]/g, " plus ").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 admin.get("/products", (_req, res) =>
   res.json((db.prepare("SELECT * FROM products ORDER BY id DESC").all() as Row[]).map(toProduct)));
