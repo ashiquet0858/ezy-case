@@ -11,7 +11,7 @@ An online store that sells transparent phone cases only. React + TypeScript fron
 - Checkout: Stripe Checkout when `STRIPE_SECRET_KEY` is set, otherwise pay on delivery
 
 ## Run it
-Requires Node 22 or newer (uses the built-in `node:sqlite`).
+Requires Node 22 or newer and a Postgres database (Neon works well). Put its connection string in `server/.env` as `DATABASE_URL`.
 
 ```bash
 npm install
@@ -31,6 +31,6 @@ Production: `npm run build && npm start` (the API also serves the built client).
 
 ## Deploy on Render
 1. Push this repo to GitHub.
-2. In Render: **New → Blueprint**, pick the repo. `render.yaml` sets everything up.
-3. When asked, fill in `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `CLIENT_URL` (your `https://<name>.onrender.com` address). `STRIPE_SECRET_KEY` is optional.
-4. The database lives on the persistent disk at `/var/data` (needs a paid plan). The server refuses to start in production with the default secrets.
+2. In Render: **New → Blueprint**, pick the repo. `render.yaml` sets everything up (free plan works).
+3. When asked, fill in `DATABASE_URL` (your Neon connection string), `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `CLIENT_URL` (your `https://<name>.onrender.com` address). `STRIPE_SECRET_KEY` is optional.
+4. Tables are created and the sample catalog is seeded automatically on first start. The server refuses to start in production with the default secrets.

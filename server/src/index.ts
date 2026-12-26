@@ -3,7 +3,7 @@ import express from "express";
 import cors from "cors";
 import path from "node:path";
 import fs from "node:fs";
-import { seed } from "./db.js";
+import { migrate, seed } from "./db.js";
 import router from "./routes.js";
 
 if (process.env.NODE_ENV === "production") {
@@ -14,7 +14,8 @@ if (process.env.NODE_ENV === "production") {
   }
 }
 
-seed();
+await migrate();
+await seed();
 const app = express();
 app.use(cors({ origin: process.env.CLIENT_URL ?? "http://localhost:5173" }));
 app.use(express.json());
