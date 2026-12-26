@@ -35,7 +35,7 @@ type Order = {
 type Stats = { orders: number; revenue_cents: number; products: number; lowStock: number };
 
 const blank = {
-  name: "", description: "", price_cents: 1499, brand: "Apple", phone_model: "", style: "Crystal Clear",
+  name: "", description: "", price_cents: 49900, brand: "Apple", phone_model: "", style: "Crystal Clear",
   image_url: "", stock: 20, active: true, seo_title: "", seo_description: "",
 };
 type Draft = typeof blank & { id?: number };
@@ -121,7 +121,7 @@ export function AdminDashboard() {
                 <input placeholder="Image URL (optional)" value={draft.image_url} onChange={(e) => f("image_url", e.target.value)} />
               </div>
               <div className="two">
-                <label>Price (USD)
+                <label>Price (₹ INR)
                   <input type="number" step="0.01" min={0} value={draft.price_cents / 100}
                     onChange={(e) => f("price_cents", Math.round(Number(e.target.value) * 100))} />
                 </label>

@@ -106,10 +106,10 @@ export async function seed() {
   if (count > 0) return;
 
   const styles: [string, string, number][] = [
-    ["Crystal Clear", "Ultra-slim case that shows off your phone's original colour with a crisp, glass-like finish.", 1499],
-    ["Anti-Yellow Shield", "Premium TPU with UV-resistant coating, so it stays clear and doesn't turn yellow over time.", 1999],
-    ["MagSafe Clear", "Built-in magnet ring for strong MagSafe charger and accessory alignment.", 2499],
-    ["Shockproof Armor", "Reinforced air-cushion corners that survive drops up to 3 metres, still fully transparent.", 2299],
+    ["Crystal Clear", "Ultra-slim case that shows off your phone's original colour with a crisp, glass-like finish.", 49900],
+    ["Anti-Yellow Shield", "Premium TPU with UV-resistant coating, so it stays clear and doesn't turn yellow over time.", 69900],
+    ["MagSafe Clear", "Built-in magnet ring for strong MagSafe charger and accessory alignment.", 89900],
+    ["Shockproof Armor", "Reinforced air-cushion corners that survive drops up to 3 metres, still fully transparent.", 79900],
   ];
   const models: [string, string][] = [
     ["Apple", "iPhone 18 Pro Max"], ["Apple", "iPhone 18 Pro"], ["Apple", "iPhone 18"],

@@ -99,7 +99,7 @@ export default function Home() {
       </section>
 
       <section className="trust">
-        <div><b>Free shipping</b><span>On orders over $25</span></div>
+        <div><b>Free shipping</b><span>On orders over ₹999</span></div>
         <div><b>Anti-yellowing</b><span>UV-resistant coating</span></div>
         <div><b>Drop protection</b><span>Air-cushion corners</span></div>
         <div><b>Easy returns</b><span>30-day, no questions</span></div>

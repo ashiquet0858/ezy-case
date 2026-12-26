@@ -37,7 +37,7 @@ function Header() {
   const search = (e: FormEvent) => { e.preventDefault(); nav(`/shop?q=${encodeURIComponent(q)}`); };
   return (
     <>
-      <div className="announce">Free shipping over $25 · Anti-yellowing guarantee</div>
+      <div className="announce">Free shipping over ₹999 · Anti-yellowing guarantee</div>
       <header className="site-header">
         <div className="top">
           <Link to="/" className="logo">CLEAR<span>CASE</span></Link>

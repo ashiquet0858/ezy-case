@@ -6,7 +6,10 @@ export type Product = {
   active: boolean; seo_title: string; seo_description: string;
 };
 
-export const money = (cents: number) => `$${(cents / 100).toFixed(2)}`;
+const inr0 = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
+const inr2 = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
+/** Amounts are stored in paise (1/100 rupee); whole rupees show without decimals. */
+export const money = (paise: number) => (paise % 100 === 0 ? inr0 : inr2).format(paise / 100);
 
 export async function api<T = any>(path: string, opts: RequestInit & { admin?: boolean } = {}): Promise<T> {
   const headers: Record<string, string> = { "Content-Type": "application/json" };

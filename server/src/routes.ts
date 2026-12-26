@@ -106,7 +106,7 @@ router.post("/checkout", h(async (req, res) => {
       customer_email: email,
       line_items: lines.map(({ p, qty }) => ({
         quantity: qty,
-        price_data: { currency: "usd", unit_amount: p.price_cents, product_data: { name: p.name } },
+        price_data: { currency: "inr", unit_amount: p.price_cents, product_data: { name: p.name } },
       })),
       success_url: `${clientUrl}/order/success?order=${orderId}&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${clientUrl}/cart`,
