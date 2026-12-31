@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { CaseImage, money, useCart, type Product } from "../lib";
 
@@ -16,13 +17,15 @@ export function GlassModal({ onClose, title, children, variant = "" }: { onClose
     return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
   }, []);
 
-  return (
+  // Portaled to <body>: cards use backdrop-filter/transform, which would otherwise trap a fixed overlay inside the card.
+  return createPortal(
     <div className={`glass-backdrop ${variant}`} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="glass-panel" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={panel}>
         <button className="glass-close" onClick={onClose} aria-label="Close">✕</button>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 

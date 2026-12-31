@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { WALLPAPERS, caseKind, wallpaperIndex } from "./case3d/wallpapers";
 
 export type Product = {
   id: number; slug: string; name: string; description: string; price_cents: number;
@@ -71,14 +72,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 }
 
-const WALLPAPERS: [string, string][] = [
-  ["#ff7a59", "#ffd166"], ["#6a5cff", "#38c6ff"], ["#11998e", "#b8f27b"],
-  ["#ff4e8b", "#ffb36b"], ["#1b1b2f", "#6b5bff"], ["#f6d365", "#fda085"],
-];
-
 /** A phone seen through a clear case. Used as the product picture when no photo is uploaded. */
 export function PhoneArt({ seed, style = "", label = "Transparent phone case" }: { seed: number; style?: string; label?: string }) {
-  const [c1, c2] = WALLPAPERS[Math.abs(seed) % WALLPAPERS.length];
+  const [c1, c2] = WALLPAPERS[wallpaperIndex(seed)];
   const id = `p${seed}`;
   const rugged = style.includes("Shockproof");
   return (
@@ -105,7 +101,25 @@ export function PhoneArt({ seed, style = "", label = "Transparent phone case" }:
   );
 }
 
+/** 3D-rendered still of the case; null until it is ready (or if WebGL is unavailable). three.js loads lazily. */
+function useCaseStill(p: Product) {
+  const [src, setSrc] = useState<string | null>(null);
+  const skip = Boolean(p.image_url);
+  useEffect(() => {
+    if (skip) return;
+    let live = true;
+    import("./case3d/still")
+      .then((m) => m.getCaseStill(wallpaperIndex(p.id), caseKind(p.style)))
+      .then((url) => { if (live) setSrc(url); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, [skip, p.id, p.style]);
+  return src;
+}
+
 export function CaseImage({ p }: { p: Product }) {
+  const still = useCaseStill(p);
   if (p.image_url) return <img src={p.image_url} alt={p.name} loading="lazy" />;
+  if (still) return <img src={still} alt={p.name} decoding="async" />;
   return <PhoneArt seed={p.id} style={p.style} label={p.name} />;
 }

@@ -9,6 +9,11 @@
 
 /* make sure an explicit "light" choice beats the OS dark preference for modal glass */
 html[data-theme="light"] { --glass-tint: 255,255,255; }
+/* popups use white lettering, so on light pages they need a deeper tint to stay legible (WCAG AA) */
+html[data-theme="light"] .glass-panel {
+  background: linear-gradient(135deg, rgba(52,44,128,.8), rgba(52,44,128,.75) 55%, rgba(52,44,128,.78));
+}
+html[data-theme="light"] .glass-panel .seg { background: rgba(20,16,70,.35); }
 
 /* ===== DARK THEME ===== */
 html[data-theme="dark"] {
