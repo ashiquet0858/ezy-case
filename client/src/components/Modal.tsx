@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
-import { CaseImage, money, useCart, type Product } from "../lib";
+import { CaseImage, money, Price, useCart, type Product } from "../lib";
 
 /** Frosted-glass dialog: blurred, dimmed page behind it; closes on Esc, backdrop click or ✕. */
 export function GlassModal({ onClose, title, children, variant = "" }: { onClose: () => void; title: string; children: ReactNode; variant?: string }) {
@@ -41,7 +41,7 @@ export function AddedModal() {
           <span className="glass-eyebrow">✓ Added to your bag</span>
           <h3>{lastAdded.style} Case</h3>
           <p>{lastAdded.phone_model}</p>
-          <strong>{money(lastAdded.price_cents)}</strong>
+          <strong><Price p={lastAdded} /></strong>
         </div>
       </div>
       <div className="glass-sum"><span>{count} item{count === 1 ? "" : "s"} in bag ({lines.length} product{lines.length === 1 ? "" : "s"})</span><b>{money(total)}</b></div>
@@ -62,7 +62,7 @@ export function QuickView({ p, onClose }: { p: Product; onClose: () => void }) {
         <div>
           <span className="glass-eyebrow">{p.brand} · {p.phone_model}</span>
           <h2>{p.style} Case</h2>
-          <p className="glass-price">{money(p.price_cents)}</p>
+          <p className="glass-price"><Price p={p} /></p>
           <p>{p.description}</p>
           <p className="glass-stock">{p.stock < 1 ? "Sold out" : p.stock < 10 ? `Only ${p.stock} left` : "In stock · ships in 24h"}</p>
           <div className="glass-actions">

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { CaseImage, money, useCart } from "../lib";
+import { CaseImage, money, priceOf, useCart } from "../lib";
 import { GlassModal } from "./Modal";
 
 /** Glass side panel on desktop, bottom sheet on phones. */
@@ -27,7 +27,7 @@ export default function CartDrawer() {
                     <button aria-label="More" disabled={qty >= p.stock} onClick={() => setQty(p.id, qty + 1)}>+</button>
                   </div>
                 </div>
-                <b>{money(p.price_cents * qty)}</b>
+                <b>{money(priceOf(p) * qty)}</b>
               </div>
             ))}
           </div>

@@ -1,4 +1,4 @@
-# ezy-case
+# ezy liquid object
 
 An online store that sells transparent phone cases only. React + TypeScript frontend, Express + TypeScript API, SQLite database, admin dashboard, optional Stripe checkout.
 

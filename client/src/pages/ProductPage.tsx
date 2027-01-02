@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { api, CaseImage, money, useCart, useSeo, type Product } from "../lib";
+import { api, CaseImage, Price, STORE_NAME, useCart, useSeo, type Product } from "../lib";
+import { caseKind, wallpaperIndex } from "../case3d/wallpapers";
 
 const Case3DViewer = lazy(() => import("../case3d/Case3DViewer"));
 
@@ -19,7 +20,7 @@ export default function ProductPage() {
       setError(err instanceof Error ? err.message : "Could not load this case.");
     });
   }, [slug]);
-  useSeo(p ? (p.seo_title || p.name) : "ezy", p?.seo_description || p?.description);
+  useSeo(p ? (p.seo_title || p.name) : STORE_NAME, p?.seo_description || p?.description);
 
   if (error) {
     const missing = error === "Not found";
@@ -47,21 +48,23 @@ export default function ProductPage() {
     );
   }
 
-  const show3d = !p.image_url && !viewerFailed;
+  // An uploaded 3D model wins; then a product photo; then the built-in 3D case render.
+  const show3d = (Boolean(p.model_url) || !p.image_url) && !viewerFailed;
 
   return (
     <div className="wrap product">
       <div className={`thumb big${show3d ? " has-3d" : ""}`}>
         {show3d ? (
           <Suspense fallback={<CaseImage p={p} />}>
-            <Case3DViewer p={p} onError={() => setViewerFailed(true)} />
+            <Case3DViewer label={p.name} modelUrl={p.model_url || undefined}
+              wallpaper={wallpaperIndex(p.id)} kind={caseKind(p.style)} onError={() => setViewerFailed(true)} />
           </Suspense>
         ) : <CaseImage p={p} />}
       </div>
       <div className="product-info">
         <p className="product-eyebrow">{p.brand} · {p.phone_model}</p>
         <h1>{p.name}</h1>
-        <p className="price">{money(p.price_cents)}</p>
+        <p className="price"><Price p={p} /></p>
         <p className="product-description">{p.description}</p>
         <p className={`product-stock${p.stock > 0 && p.stock < 10 ? " warn" : ""}${p.stock < 1 ? " error" : ""}`} role="status">
           {p.stock < 1 ? "Sold out" : p.stock < 10 ? `Only ${p.stock} left` : "In stock"}

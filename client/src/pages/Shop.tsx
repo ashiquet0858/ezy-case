@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { api, useSeo, type Product } from "../lib";
+import { api, STORE_NAME, useSeo, type Product } from "../lib";
 import ProductCard from "../components/ProductCard";
 
 type Filters = { brands: string[]; styles: string[]; models: { brand: string; phone_model: string }[] };
@@ -52,7 +52,7 @@ function ProductSkeleton() {
 }
 
 export default function Shop() {
-  useSeo("Shop Transparent Phone Cases | ezy", "Browse clear phone cases by phone model and style.");
+  useSeo(`Shop Transparent Phone Cases | ${STORE_NAME}`, "Browse clear phone cases by phone model and style.");
   const [params, setParams] = useSearchParams();
   const [filters, setFilters] = useState<Filters>({ brands: [], styles: [], models: [] });
   const [items, setItems] = useState<Product[] | null>(null);

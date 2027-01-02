@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { api, PhoneArt, useSeo, type Product } from "../lib";
+import { api, PhoneArt, STORE_NAME, useSeo, type Product } from "../lib";
 import ProductCard from "../components/ProductCard";
 
-type BrandRow = { brand: string; models: number };
+type BrandRow = { brand: string; models: number; logo_url: string };
 type Model = { phone_model: string };
 
 const STYLE_TILES = [
@@ -42,7 +42,7 @@ function DevicePicker({ brands }: { brands: BrandRow[] }) {
 }
 
 export default function Home() {
-  useSeo("ezy – Transparent Phone Cases for iPhone, Samsung, Xiaomi & more",
+  useSeo(`${STORE_NAME} – Transparent Phone Cases for iPhone, Samsung, Xiaomi & more`,
     "Pick your phone brand and model to find a perfectly fitting transparent case. Crystal clear, anti-yellowing and shockproof.");
   const [brands, setBrands] = useState<BrandRow[]>([]);
   const [items, setItems] = useState<Product[]>([]);
@@ -73,7 +73,7 @@ export default function Home() {
         <div className="brand-row">
           {brands.map((b) => (
             <Link key={b.brand} to={`/brand/${encodeURIComponent(b.brand)}`} className="brand-chip">
-              <span className="initial">{b.brand[0]}</span>
+              <span className="initial">{b.logo_url ? <img src={b.logo_url} alt="" /> : b.brand[0]}</span>
               <strong>{b.brand}</strong>
               <small>{b.models} models</small>
             </Link>
