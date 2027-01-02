@@ -1,6 +1,7 @@
 import { Pool, neonConfig } from "@neondatabase/serverless";
 import ws from "ws";
 import bcrypt from "bcryptjs";
+import { slugify } from "./util.js";
 
 if (!process.env.DATABASE_URL) {
   console.error("DATABASE_URL is not set. Put your Postgres connection string in server/.env");
@@ -87,11 +88,70 @@ export async function migrate() {
     password_hash TEXT NOT NULL
   );
   CREATE INDEX IF NOT EXISTS products_brand_idx ON products (brand, phone_model);
+  CREATE TABLE IF NOT EXISTS brands (
+    id SERIAL PRIMARY KEY,
+    name TEXT UNIQUE NOT NULL,
+    logo_url TEXT NOT NULL DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+  CREATE TABLE IF NOT EXISTS phone_models (
+    id SERIAL PRIMARY KEY,
+    brand_id INTEGER NOT NULL REFERENCES brands(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    image_url TEXT NOT NULL DEFAULT '',
+    model_url TEXT NOT NULL DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE (brand_id, name)
+  );
+  CREATE TABLE IF NOT EXISTS case_types (
+    id SERIAL PRIMARY KEY,
+    name TEXT UNIQUE NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    price_cents INTEGER NOT NULL DEFAULT 0 CHECK (price_cents >= 0),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+  -- Discount in whole percent; sale_cents is what the customer actually pays.
+  ALTER TABLE products ADD COLUMN IF NOT EXISTS discount_percent INTEGER NOT NULL DEFAULT 0
+    CHECK (discount_percent BETWEEN 0 AND 90);
+  ALTER TABLE products ADD COLUMN IF NOT EXISTS sale_cents INTEGER
+    GENERATED ALWAYS AS (price_cents * (100 - discount_percent) / 100) STORED;
+  -- Uploaded images and 3D models live in the database: Render's disk is wiped on every deploy.
+  CREATE TABLE IF NOT EXISTS uploads (
+    id SERIAL PRIMARY KEY,
+    mime TEXT NOT NULL,
+    size INTEGER NOT NULL,
+    data BYTEA NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
   `);
 }
 
-const slugify = (s: string) =>
-  s.toLowerCase().replace(/[+]/g, " plus ").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+/** Starting case types: [name, description, price in paise]. Admins manage them afterwards. */
+const CASE_STYLES: [string, string, number][] = [
+  ["Crystal Clear", "Ultra-slim case that shows off your phone's original colour with a crisp, glass-like finish.", 49900],
+  ["Anti-Yellow Shield", "Premium TPU with UV-resistant coating, so it stays clear and doesn't turn yellow over time.", 69900],
+  ["MagSafe Clear", "Built-in magnet ring for strong MagSafe charger and accessory alignment.", 89900],
+  ["Shockproof Armor", "Reinforced air-cushion corners that survive drops up to 3 metres, still fully transparent.", 79900],
+];
+
+type Q = (sql: string, params?: unknown[]) => Promise<Row[]>;
+
+export type CaseType = { name: string; description: string; price_cents: number };
+
+/** Inserts one active product per case type for a phone. */
+export async function createCaseProducts(q: Q, brand: string, model: string, types: CaseType[], stock: number) {
+  for (const { name: style, description: desc, price_cents: price } of types) {
+    const name = `${style} Transparent Case for ${model}`;
+    let slug = slugify(name), n = 1;
+    while ((await q("SELECT 1 FROM products WHERE slug = $1", [slug])).length) slug = `${slugify(name)}-${++n}`;
+    await q(
+      `INSERT INTO products (slug,name,description,price_cents,brand,phone_model,style,stock,seo_title,seo_description)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+      [slug, name, desc, price, brand, model, style, stock, `${name} | ezy liquid object`,
+       `Buy the ${style} clear case for ${model}. ${desc}`.slice(0, 160)]
+    );
+  }
+}
 
 export async function seed() {
   const email = process.env.ADMIN_EMAIL ?? "admin@clearcase.test";
@@ -102,15 +162,23 @@ export async function seed() {
     bcrypt.hashSync(password, 10),
   ]);
 
+  if (!(await one("SELECT 1 FROM case_types LIMIT 1"))) {
+    for (const [name, description, price] of CASE_STYLES)
+      await query("INSERT INTO case_types (name, description, price_cents) VALUES ($1, $2, $3) ON CONFLICT (name) DO NOTHING", [name, description, price]);
+  }
   const count = Number((await one("SELECT COUNT(*) c FROM products"))!.c);
-  if (count > 0) return;
+  if (count === 0) await seedProducts();
 
-  const styles: [string, string, number][] = [
-    ["Crystal Clear", "Ultra-slim case that shows off your phone's original colour with a crisp, glass-like finish.", 49900],
-    ["Anti-Yellow Shield", "Premium TPU with UV-resistant coating, so it stays clear and doesn't turn yellow over time.", 69900],
-    ["MagSafe Clear", "Built-in magnet ring for strong MagSafe charger and accessory alignment.", 89900],
-    ["Shockproof Armor", "Reinforced air-cushion corners that survive drops up to 3 metres, still fully transparent.", 79900],
-  ];
+  // Every brand / phone that products refer to gets a row, so older databases show up in the admin.
+  await query(`INSERT INTO brands (name) SELECT brand FROM products GROUP BY brand ORDER BY MIN(id) ON CONFLICT (name) DO NOTHING`);
+  await query(`INSERT INTO phone_models (brand_id, name)
+    SELECT b.id, p.phone_model FROM products p JOIN brands b ON b.name = p.brand
+    GROUP BY b.id, p.phone_model ORDER BY MIN(p.id) ON CONFLICT (brand_id, name) DO NOTHING`);
+  await query(`INSERT INTO case_types (name, price_cents) SELECT style, MIN(price_cents) FROM products
+    GROUP BY style ORDER BY MIN(id) ON CONFLICT (name) DO NOTHING`);
+}
+
+async function seedProducts() {
   const models: [string, string][] = [
     ["Apple", "iPhone 18 Pro Max"], ["Apple", "iPhone 18 Pro"], ["Apple", "iPhone 18"],
     ["Apple", "iPhone 17 Pro Max"], ["Apple", "iPhone 17 Pro"], ["Apple", "iPhone 17"],
@@ -120,16 +188,7 @@ export async function seed() {
     ["OnePlus", "OnePlus 13"],
   ];
   await tx(async (q) => {
-    for (const [brand, model] of models) {
-      for (const [style, desc, price] of styles) {
-        const name = `${style} Transparent Case for ${model}`;
-        await q(
-          `INSERT INTO products (slug,name,description,price_cents,brand,phone_model,style,stock,seo_title,seo_description)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT (slug) DO NOTHING`,
-          [slugify(name), name, desc, price, brand, model, style, 50, `${name} | ezy`,
-           `Buy the ${style} clear case for ${model}. ${desc}`.slice(0, 160)]
-        );
-      }
-    }
+    const types = CASE_STYLES.map(([name, description, price_cents]) => ({ name, description, price_cents }));
+    for (const [brand, model] of models) await createCaseProducts(q, brand, model, types, 50);
   });
 }

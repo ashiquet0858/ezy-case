@@ -1,9 +1,11 @@
-import { Router, type NextFunction, type Request, type RequestHandler, type Response } from "express";
+import { Router, type NextFunction, type Request, type Response } from "express";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import Stripe from "stripe";
 import { one, query, tx, type Row } from "./db.js";
 import { requireAdmin, signToken } from "./auth.js";
+import { adminCatalog, publicUploads } from "./catalog.js";
+import { h, slugify } from "./util.js";
 
 const router = Router();
 const stripe = () =>
@@ -11,9 +13,7 @@ const stripe = () =>
 
 class CheckoutError extends Error {}
 
-/** Express 4 does not catch rejected promises, so wrap every async handler. */
-const h = (fn: (req: Request, res: Response) => Promise<unknown>): RequestHandler =>
-  (req, res, next: NextFunction) => { fn(req, res).catch(next); };
+router.use(publicUploads);
 
 // ---------- Public catalog ----------
 router.get("/products", h(async (req, res) => {
@@ -40,15 +40,20 @@ router.get("/filters", h(async (_req, res) => {
 }));
 
 router.get("/brands", h(async (_req, res) =>
-  res.json(await query(`SELECT brand, COUNT(DISTINCT phone_model)::int models FROM products WHERE active = TRUE
-    GROUP BY brand ORDER BY MIN(id)`))));
+  res.json(await query(`SELECT p.brand, COUNT(DISTINCT p.phone_model)::int models, COALESCE(b.logo_url, '') logo_url
+    FROM products p LEFT JOIN brands b ON b.name = p.brand WHERE p.active = TRUE
+    GROUP BY p.brand, b.logo_url ORDER BY MIN(p.id)`))));
 
 router.get("/brands/:brand/models", h(async (req, res) =>
-  res.json(await query(`SELECT phone_model, COUNT(*)::int styles, MIN(price_cents) from_cents FROM products
-    WHERE active = TRUE AND brand = $1 GROUP BY phone_model ORDER BY MIN(id)`, [req.params.brand]))));
+  res.json(await query(`SELECT p.phone_model, COUNT(*)::int styles, MIN(p.sale_cents) from_cents,
+      COALESCE(m.image_url, '') image_url, COALESCE(m.model_url, '') model_url
+    FROM products p LEFT JOIN brands b ON b.name = p.brand LEFT JOIN phone_models m ON m.brand_id = b.id AND m.name = p.phone_model
+    WHERE p.active = TRUE AND p.brand = $1 GROUP BY p.phone_model, m.image_url, m.model_url ORDER BY MIN(p.id)`, [req.params.brand]))));
 
 router.get("/products/:slug", h(async (req, res) => {
-  const row = await one("SELECT * FROM products WHERE slug = $1 AND active = TRUE", [req.params.slug]);
+  const row = await one(`SELECT p.*, COALESCE(m.model_url, '') model_url, COALESCE(m.image_url, '') model_image_url
+    FROM products p LEFT JOIN brands b ON b.name = p.brand LEFT JOIN phone_models m ON m.brand_id = b.id AND m.name = p.phone_model
+    WHERE p.slug = $1 AND p.active = TRUE`, [req.params.slug]);
   if (!row) return res.status(404).json({ error: "Not found" });
   res.json(row);
 }));
@@ -82,13 +87,13 @@ router.post("/checkout", h(async (req, res) => {
         if (!upd.length) throw new CheckoutError(`Not enough stock for ${p.name}`);
         lines.push({ p, qty: it.qty });
       }
-      const total = lines.reduce((sum, l) => sum + l.p.price_cents * l.qty, 0);
+      const total = lines.reduce((sum, l) => sum + l.p.sale_cents * l.qty, 0);
       const [order] = await q(
         "INSERT INTO orders (email,name,address,total_cents,payment_method) VALUES ($1,$2,$3,$4,$5) RETURNING id",
         [email, name, address, total, method]
       );
       for (const { p, qty } of lines)
-        await q("INSERT INTO order_items (order_id,product_id,name,price_cents,qty) VALUES ($1,$2,$3,$4,$5)", [order.id, p.id, p.name, p.price_cents, qty]);
+        await q("INSERT INTO order_items (order_id,product_id,name,price_cents,qty) VALUES ($1,$2,$3,$4,$5)", [order.id, p.id, p.name, p.sale_cents, qty]);
       return { orderId: order.id as number, lines };
     });
   } catch (e) {
@@ -106,7 +111,7 @@ router.post("/checkout", h(async (req, res) => {
       customer_email: email,
       line_items: lines.map(({ p, qty }) => ({
         quantity: qty,
-        price_data: { currency: "inr", unit_amount: p.price_cents, product_data: { name: p.name } },
+        price_data: { currency: "inr", unit_amount: p.sale_cents, product_data: { name: p.name } },
       })),
       success_url: `${clientUrl}/order/success?order=${orderId}&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${clientUrl}/cart`,
@@ -150,6 +155,7 @@ const productSchema = z.object({
   name: z.string().min(1),
   description: z.string().default(""),
   price_cents: z.number().int().min(0),
+  discount_percent: z.number().int().min(0).max(90).default(0),
   brand: z.string().min(1),
   phone_model: z.string().min(1),
   style: z.string().min(1),
@@ -159,7 +165,6 @@ const productSchema = z.object({
   seo_title: z.string().default(""),
   seo_description: z.string().max(200).default(""),
 });
-const slugify = (s: string) => s.toLowerCase().replace(/[+]/g, " plus ").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 admin.get("/products", h(async (_req, res) => res.json(await query("SELECT * FROM products ORDER BY id DESC"))));
 
@@ -170,9 +175,9 @@ admin.post("/products", h(async (req, res) => {
   let slug = slugify(d.name), n = 1;
   while (await one("SELECT 1 FROM products WHERE slug = $1", [slug])) slug = `${slugify(d.name)}-${++n}`;
   const row = await one(
-    `INSERT INTO products (slug,name,description,price_cents,brand,phone_model,style,image_url,stock,active,seo_title,seo_description)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id`,
-    [slug, d.name, d.description, d.price_cents, d.brand, d.phone_model, d.style, d.image_url, d.stock, d.active, d.seo_title, d.seo_description]
+    `INSERT INTO products (slug,name,description,price_cents,brand,phone_model,style,image_url,stock,active,seo_title,seo_description,discount_percent)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING id`,
+    [slug, d.name, d.description, d.price_cents, d.brand, d.phone_model, d.style, d.image_url, d.stock, d.active, d.seo_title, d.seo_description, d.discount_percent]
   );
   res.status(201).json({ id: row!.id, slug });
 }));
@@ -183,8 +188,8 @@ admin.put("/products/:id", h(async (req, res) => {
   const d = p.data;
   const rows = await query(
     `UPDATE products SET name=$1,description=$2,price_cents=$3,brand=$4,phone_model=$5,style=$6,
-       image_url=$7,stock=$8,active=$9,seo_title=$10,seo_description=$11 WHERE id=$12 RETURNING id`,
-    [d.name, d.description, d.price_cents, d.brand, d.phone_model, d.style, d.image_url, d.stock, d.active, d.seo_title, d.seo_description, Number(req.params.id)]
+       image_url=$7,stock=$8,active=$9,seo_title=$10,seo_description=$11,discount_percent=$12 WHERE id=$13 RETURNING id`,
+    [d.name, d.description, d.price_cents, d.brand, d.phone_model, d.style, d.image_url, d.stock, d.active, d.seo_title, d.seo_description, d.discount_percent, Number(req.params.id)]
   );
   if (!rows.length) return res.status(404).json({ error: "Not found" });
   res.json({ ok: true });
@@ -221,10 +226,15 @@ admin.get("/stats", h(async (_req, res) => {
   res.json({ orders: orders!.c, revenue_cents: revenue!.c, products: products!.c, lowStock: low!.c });
 }));
 
+admin.use(adminCatalog);
 router.use("/admin", admin);
 
 // Central error handler: log the detail, return a generic message.
 router.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  // Body-parser errors (file too large, malformed JSON) carry a 4xx status.
+  const status = (err as { status?: number })?.status;
+  if (status && status >= 400 && status < 500)
+    return res.status(status).json({ error: status === 413 ? "File too large (max 20 MB)" : "Bad request" });
   console.error(err);
   res.status(500).json({ error: "Something went wrong" });
 });

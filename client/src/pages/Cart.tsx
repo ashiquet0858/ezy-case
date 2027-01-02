@@ -1,9 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { api, money, useCart, useSeo } from "../lib";
+import { api, money, priceOf, STORE_NAME, useCart, useSeo } from "../lib";
 
 export function Cart() {
-  useSeo("Your Cart | ezy");
+  useSeo(`Your Cart | ${STORE_NAME}`);
   const { lines, total, setQty, clear } = useCart();
   const [form, setForm] = useState({ name: "", email: "", address: "" });
   const [error, setError] = useState("");
@@ -38,7 +38,7 @@ export function Cart() {
             <span>{p.name}</span>
             <input type="number" min={0} max={p.stock} value={qty}
               onChange={(e) => setQty(p.id, Math.min(Number(e.target.value), p.stock))} />
-            <b>{money(p.price_cents * qty)}</b>
+            <b>{money(priceOf(p) * qty)}</b>
           </div>
         ))}
         <p className="total">Total: {money(total)}</p>
@@ -56,7 +56,7 @@ export function Cart() {
 }
 
 export function Success() {
-  useSeo("Order confirmed | ezy");
+  useSeo(`Order confirmed | ${STORE_NAME}`);
   const { clear } = useCart();
   const [params] = useSearchParams();
   const sessionId = params.get("session_id");

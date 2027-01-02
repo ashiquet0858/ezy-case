@@ -1,16 +1,49 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { WALLPAPERS, caseKind, wallpaperIndex } from "./case3d/wallpapers";
 
+/** The store's name, used in page titles, the logo and the footer. */
+export const STORE_NAME = "ezy liquid object";
+
 export type Product = {
   id: number; slug: string; name: string; description: string; price_cents: number;
   brand: string; phone_model: string; style: string; image_url: string; stock: number;
   active: boolean; seo_title: string; seo_description: string;
+  discount_percent?: number; sale_cents?: number;
+  /** Only on the single-product endpoint: the phone's uploaded 3D model and photo. */
+  model_url?: string; model_image_url?: string;
 };
 
 const inr0 = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
 const inr2 = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
 /** Amounts are stored in paise (1/100 rupee); whole rupees show without decimals. */
 export const money = (paise: number) => (paise % 100 === 0 ? inr0 : inr2).format(paise / 100);
+
+/** What the customer pays. Carts saved before discounts existed have no sale_cents. */
+export const priceOf = (p: Product) => p.sale_cents ?? p.price_cents;
+
+/** Sale price, with the original struck through and the % off when discounted. */
+export function Price({ p, qty = 1 }: { p: Product; qty?: number }) {
+  const sale = priceOf(p) * qty;
+  if (!p.discount_percent) return <>{money(sale)}</>;
+  return (
+    <span className="price-sale">
+      {money(sale)} <s aria-label={`was ${money(p.price_cents * qty)}`}>{money(p.price_cents * qty)}</s>{" "}
+      <em>{p.discount_percent}% off</em>
+    </span>
+  );
+}
+
+/** Admin upload of an image or .glb model; returns the file's URL. */
+export async function uploadFile(file: File, kind: "image" | "model"): Promise<string> {
+  const res = await fetch(`/api/admin/uploads?kind=${kind}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/octet-stream", Authorization: `Bearer ${localStorage.getItem("adminToken") ?? ""}` },
+    body: file,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error ?? `Upload failed (${res.status})`);
+  return data.url;
+}
 
 export async function api<T = any>(path: string, opts: RequestInit & { admin?: boolean } = {}): Promise<T> {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
@@ -67,7 +100,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     <Ctx.Provider value={{
       lines, add, setQty, drawer, setDrawer, lastAdded, dismissAdded: () => setLastAdded(null), clear: () => setLines([]),
       count: lines.reduce((s, l) => s + l.qty, 0),
-      total: lines.reduce((s, l) => s + l.qty * l.product.price_cents, 0),
+      total: lines.reduce((s, l) => s + l.qty * priceOf(l.product), 0),
     }}>{children}</Ctx.Provider>
   );
 }

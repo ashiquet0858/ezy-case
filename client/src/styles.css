@@ -306,3 +306,66 @@ td.actions button { background: none; border: 0; color: #0b63ce; cursor: pointer
 .gbtn { overflow: hidden; }
 .glass-thumb { backdrop-filter: blur(6px); }
 .bag { border-radius: 50%; transition: background .2s; } .bag:hover { background: rgba(0,0,0,.06); }
+
+/* ---------- Discounts ---------- */
+.price-sale s { opacity: .55; font-weight: 400; font-size: .8em; }
+.price-sale em { font-style: normal; font-size: .72em; font-weight: 700; color: #0a8f4a; white-space: nowrap; }
+.glass-panel .price-sale em { color: #b6ffd2; }
+.tag.sale { left: auto; right: 10px; background: #0a8f4a; color: #fff; }
+
+/* ---------- Brand logos and phone photos in the shop ---------- */
+.brand-chip .initial img { width: 70%; height: 70%; object-fit: contain; }
+.brand-tile .model-photo { width: 100%; aspect-ratio: 1; object-fit: contain; margin-bottom: 8px; }
+
+/* ---------- Admin: brands & phones ---------- */
+.muted { color: var(--muted); }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.brand-admin { margin: 18px 0; padding: 18px; border-radius: 18px; background: var(--soft); }
+.brand-admin header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.brand-admin h2 { margin: 0; font-size: 1.3rem; }
+.brand-admin .grow { flex: 1; min-width: 140px; }
+.brand-admin small { color: var(--muted); }
+.brand-logo { width: 48px; height: 48px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-weight: 800; font-size: 1.2rem; overflow: hidden; }
+.brand-logo img { width: 75%; height: 75%; object-fit: contain; }
+.phone-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.phone-tile { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 14px; background: rgba(255,255,255,.75); }
+.phone-img { position: relative; aspect-ratio: 1; border-radius: 10px; background: #fff; display: grid; place-items: center; overflow: hidden; }
+.phone-img img { width: 100%; height: 100%; object-fit: contain; }
+.phone-img .missing { font-size: .8rem; color: var(--bad); }
+.badge3d { position: absolute; top: 6px; right: 6px; font-size: .68rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: #111; color: #fff; }
+.phone-actions { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; }
+.phone-actions button { background: none; border: 0; padding: 4px 0; color: #0b63ce; cursor: pointer; font: inherit; font-size: .85rem; }
+.editor-upload .upload { max-width: 320px; }
+.editor-upload .upload-label, .editor-upload .upload-hint { color: var(--muted); }
+.editor-upload .gbtn { color: var(--ink); background: #fff; border-color: var(--line); text-shadow: none; }
+
+/* ---------- Admin modals (glass) ---------- */
+.glass-backdrop.wide .glass-panel { width: min(920px, 100%); }
+.admin-form { display: flex; flex-direction: column; gap: 12px; }
+.admin-form h2 { margin-bottom: 4px; }
+.admin-form label { display: flex; flex-direction: column; gap: 5px; font-size: .88rem; font-weight: 600; }
+.admin-form label small, .upload-hint { font-weight: 400; opacity: .85; font-size: .78rem; }
+.admin-form input:not([type="checkbox"]), .admin-form select, .admin-form textarea { width: 100%; text-shadow: none; }
+.admin-form .check { flex-direction: row; font-weight: 400; }
+.form-error { margin: 0; padding: 8px 12px; border-radius: 10px; background: rgba(192,57,43,.85); color: #fff; font-size: .88rem; text-shadow: none; }
+.upload { display: flex; flex-direction: column; gap: 6px; }
+.upload-label { font-size: .88rem; font-weight: 600; }
+.upload-box { aspect-ratio: 1; border-radius: 16px; border: 1.5px dashed rgba(255,255,255,.7); background: rgba(255,255,255,.18); display: grid; place-items: center; overflow: hidden; }
+.upload-box img { width: 100%; height: 100%; object-fit: contain; }
+.upload-box.has-3d { border-style: solid; }
+.upload-box .viewer3d { width: 100%; height: 100%; }
+.upload-empty { font-size: .85rem; opacity: .85; padding: 12px; text-align: center; }
+.upload-actions { display: flex; gap: 8px; }
+.upload-actions .gbtn, .gbtn.small { padding: 8px 14px; font-size: .85rem; }
+.case-pick { border: 1px solid rgba(255,255,255,.45); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.case-pick legend { padding: 0 6px; font-size: .85rem; font-weight: 600; }
+.case-table { overflow-x: auto; }
+.case-table table { min-width: 640px; margin-top: 6px; }
+.case-table th { font-size: .8rem; color: rgba(255,255,255,.9); border-color: rgba(255,255,255,.35); }
+.case-table td { border-color: rgba(255,255,255,.25); vertical-align: middle; }
+.case-table input[type="number"] { width: 90px; padding: 7px 8px; text-shadow: none; }
+.case-table input.low { outline: 2px solid #ffcf5c; }
+.add-case { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+.add-case label { flex: 1; min-width: 160px; }
+.add-case .gbtn { flex: none; }
+@media (max-width: 700px) { .two, .three { grid-template-columns: 1fr; } }
